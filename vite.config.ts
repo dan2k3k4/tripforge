@@ -17,7 +17,7 @@ function pagesHeaders(): Record<string, string> {
   );
 }
 
-const PAGES = ['index', 'build', 'how', 'safe', 'hosting', 'examples', 'faq', '404'];
+const PAGES = ['index', 'build', 'how', 'explain', 'safe', 'hosting', 'examples', 'faq', '404'];
 
 // Shared header/footer without a framework: `<!-- @header -->` / `<!-- @footer -->` are swapped for the partials,
 // and the current page's nav link gets aria-current="page".

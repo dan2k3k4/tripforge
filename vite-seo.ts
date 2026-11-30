@@ -15,6 +15,7 @@ export const SEO_PAGES: { file: string; path: string; name: string }[] = [
   { file: 'index', path: '/', name: 'Home' },
   { file: 'build', path: '/build', name: 'Build my prompt' },
   { file: 'how', path: '/how', name: 'How it works' },
+  { file: 'explain', path: '/explain', name: 'TripForge in a minute' },
   { file: 'examples', path: '/examples', name: 'Examples' },
   { file: 'safe', path: '/safe', name: 'Stay safe with AI' },
   { file: 'hosting', path: '/hosting', name: 'Hosting guides' },

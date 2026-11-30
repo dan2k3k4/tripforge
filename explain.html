@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TripForge in a minute</title>
+    <meta name="description" content="TripForge in under a minute: answer a few questions, paste the prompt into your own AI, and get a private trip planner. Free, no sign-up." />
+    <meta name="color-scheme" content="light dark" />
+    <!-- @seo -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme-init.js"></script>
+    <script type="module" src="/src/site.ts"></script>
+    <script type="module" src="/src/explain.ts"></script>
+  </head>
+  <body>
+    <!-- @header -->
+    <main id="main">
+      <section class="hero ex-hero">
+        <div class="wrap narrow">
+          <h1>TripForge in a minute</h1>
+          <p class="lead">A free tool that writes the perfect trip-planning message for the AI you already use. Here is the short version.</p>
+
+          <div class="ex-player" role="group" aria-label="One-minute explainer" data-state="idle">
+            <div class="ex-screen">
+              <div class="ex-stage" aria-hidden="true" data-scene="0">
+                <div class="ex-scene ex-s0">
+                  <span class="ex-sun"></span>
+                  <span class="ex-hill"></span>
+                  <span class="ex-sea"></span>
+                </div>
+
+                <div class="ex-scene ex-s1" hidden>
+                  <div class="ex-card ex-chat">
+                    <div class="ex-chat-bar"><i></i><i></i><i></i></div>
+                    <p class="ex-bubble pop">When are you going?</p>
+                    <p class="ex-bubble pop">Who is coming?</p>
+                    <p class="ex-bubble pop">What do you love?</p>
+                    <p class="ex-input">Plan my trip<span class="ex-caret"></span></p>
+                  </div>
+                </div>
+
+                <div class="ex-scene ex-s2" hidden>
+                  <div class="ex-card ex-form">
+                    <p class="ex-card-title">Your trip</p>
+                    <ul class="ex-chips">
+                      <li class="pop">Lisbon</li>
+                      <li class="pop">June</li>
+                      <li class="pop">2 adults</li>
+                      <li class="pop">Food</li>
+                      <li class="pop">Beaches</li>
+                      <li class="pop">Sunsets</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="ex-scene ex-s3" hidden>
+                  <div class="ex-card ex-prompt">
+                    <p class="ex-card-title">Your prompt</p>
+                    <span class="ex-line"></span><span class="ex-line"></span><span class="ex-line"></span><span class="ex-line ex-short"></span>
+                    <span class="ex-copy pop">Copy</span>
+                  </div>
+                  <span class="ex-arrow"></span>
+                  <ul class="ex-ais">
+                    <li class="pop">ChatGPT</li>
+                    <li class="pop">Claude</li>
+                    <li class="pop">Gemini</li>
+                  </ul>
+                </div>
+
+                <div class="ex-scene ex-s4" hidden>
+                  <ul class="ex-tiles">
+                    <li class="pop"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>Day plans</li>
+                    <li class="pop"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 18 18Z" /></svg>Weather</li>
+                    <li class="pop"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" /><path d="m16 10 5-3v10l-5-3" /></svg>Webcams</li>
+                    <li class="pop"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2" /><path d="M6 21l3-6 3 2v4M8 12l3-4 4 2 3 3M11 8l-1 5" /></svg>Runs</li>
+                    <li class="pop"><svg viewBox="0 0 24 24"><path d="m3 20 6-12 4 7 3-4 5 9Z" /></svg>Hikes</li>
+                    <li class="pop"><svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4" /><rect x="4" y="3" width="16" height="18" rx="2" /></svg>Packing</li>
+                  </ul>
+                </div>
+
+                <div class="ex-scene ex-s5" hidden>
+                  <div class="ex-card ex-browser">
+                    <div class="ex-chat-bar"><i></i><i></i><i></i></div>
+                    <svg class="ex-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+                    <p class="ex-stamp pop">Stays in your browser</p>
+                  </div>
+                  <ul class="ex-nope">
+                    <li class="pop">Booking codes</li>
+                    <li class="pop">Passport details</li>
+                  </ul>
+                </div>
+
+                <div class="ex-scene ex-s6" hidden>
+                  <span class="ex-wheel"></span>
+                  <span class="ex-globe"></span>
+                </div>
+
+                <div class="ex-scene ex-s7" hidden>
+                  <svg class="ex-mark pop" viewBox="0 0 32 32">
+                    <defs><clipPath id="ex-clip"><circle cx="16" cy="16" r="15" /></clipPath></defs>
+                    <g clip-path="url(#ex-clip)">
+                      <rect width="32" height="32" class="bm-sky" />
+                      <circle cx="21" cy="11" r="4.5" class="bm-sun" />
+                      <path d="M0 21c4-1.6 7.5-6.5 11.5-6.5s5 4 8 4 5.5-2.5 12.5-1.5V32H0Z" class="bm-hill" />
+                      <path d="M0 24.5c3 1.2 8.6 1.2 11.6 0s6-1.2 9 0 5.5 1.2 11.4 0V32H0Z" class="bm-sea" />
+                    </g>
+                  </svg>
+                  <p class="ex-end pop">Where to next?</p>
+                  <p class="ex-end-sub pop">Free, no sign-up</p>
+                </div>
+              </div>
+
+              <button class="ex-big-play" type="button" data-play tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7Z" /></svg>
+              </button>
+            </div>
+
+            <p class="ex-caption" aria-hidden="true" data-caption>Press play for the under-a-minute version. Sound on, or just read along.</p>
+
+            <div class="ex-controls">
+              <button class="btn btn-small" type="button" data-play>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ex-i-play" d="M8 5v14l11-7Z" /><path class="ex-i-pause" d="M8 5v14M16 5v14" /><path class="ex-i-replay" d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" /></svg>
+                <span data-play-label>Play</span>
+              </button>
+              <input class="ex-seek" type="range" min="0" max="55" step="0.1" value="0" aria-label="Position" aria-valuetext="0:00 of 0:55" data-seek />
+              <span class="ex-time" aria-hidden="true" data-time>0:00 / 0:55</span>
+            </div>
+            <audio src="/src/assets/explain.mp3" preload="metadata" data-audio></audio>
+          </div>
+
+          <details class="ex-script">
+            <summary>Read the script</summary>
+            <div>
+              <p>Planning a trip with AI should be easy. But a blank chat box does not know your dates, who is coming, or what you love.</p>
+              <p>That is where TripForge comes in. Answer a few quick questions: where you are going, when, who is going with you, and what you enjoy.</p>
+              <p>TripForge turns your answers into one ready-made prompt. Copy it, and paste it into the AI you already use, like ChatGPT, Claude or Gemini.</p>
+              <p>Your AI researches the trip with you, asks a few questions, then builds your planner: day-by-day plans, weather, webcams, runs, hikes and packing lists.</p>
+              <p>It is private by design. Nothing you type leaves your browser, and your AI is told never to ask for booking codes or passport details.</p>
+              <p>Not sure where to go? Spin the wheel, or wander the globe.</p>
+              <p>TripForge. Free, no sign-up. So, where to next?</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="pitch-title">
+        <div class="wrap narrow">
+          <h2 id="pitch-title">The pitch in three lines</h2>
+          <ol class="steps-list">
+            <li><h3>Answer a few questions</h3><p>Where, when, who is going and what you love. Skip anything you do not know yet.</p></li>
+            <li><h3>Paste the prompt into your AI</h3><p>ChatGPT, Claude, Gemini or another. It researches the trip and asks you a few questions first.</p></li>
+            <li><h3>Get a private trip planner</h3><p>Day plans, weather, webcams, runs, hikes and packing lists, as a file, a chat page, a PDF or a site behind a login.</p></li>
+          </ol>
+
+          <h2>Why it is different</h2>
+          <ul class="perks">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 18 18Z" /></svg>
+              <span><strong>Your own AI.</strong> No new app or account. It works with whichever AI you already use.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+              <span><strong>Private by construction.</strong> No server, no tracking. Nothing you type leaves your browser.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+              <span><strong>Free and open source.</strong> MIT licensed, <a href="https://github.com/dan2k3k4/tripforge">on GitHub</a>.</span>
+            </li>
+          </ul>
+
+          <div class="actions">
+            <a class="btn" href="/build">Plan a trip</a>
+            <a class="btn btn-ghost" href="/how">How it works</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- @footer -->
+  </body>
+</html>

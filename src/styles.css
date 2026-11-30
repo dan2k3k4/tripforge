@@ -2038,3 +2038,559 @@ textarea:focus-visible {
     color: HighlightText;
   }
 }
+
+/* ---------------- Explain: the one-minute pitch ---------------- */
+/* The "video" is HTML scenes switched by src/explain.ts in time with the voiceover. Sizes inside the stage use cqi so it scales like footage. */
+
+.ex-hero h1 {
+  font-size: clamp(2.6rem, 8vw, 4.6rem);
+}
+
+.ex-player {
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.ex-screen {
+  position: relative;
+}
+
+.ex-stage {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: linear-gradient(var(--bg-2), var(--bg));
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hard);
+}
+
+@media (max-width: 36rem) {
+  .ex-stage {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.ex-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqi;
+  padding: 5cqi;
+  font: 700 3cqi/1.2 var(--font);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ex-fade 0.35s both;
+  }
+}
+
+@keyframes ex-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.ex-scene ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ex-scene p {
+  margin: 0;
+}
+
+.ex-card {
+  position: relative;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 2.4cqi;
+  box-shadow: 0.8cqi 0.8cqi 0 var(--ink);
+  padding: 3cqi;
+}
+
+.ex-card-title {
+  font-size: 3.6cqi;
+  font-weight: 800;
+  margin-bottom: 2cqi !important;
+}
+
+/* Stamped in one after another. Every delay below is an explicit selector at the same specificity, so none override each other by accident. */
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: thud 0.5s cubic-bezier(0.2, 1.5, 0.45, 1) both;
+  }
+
+  .ex-scene li.pop:nth-child(2),
+  .ex-chat .ex-bubble:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+
+  .ex-scene li.pop:nth-child(3),
+  .ex-chat .ex-bubble:nth-child(4) {
+    animation-delay: 1.2s;
+  }
+
+  .ex-scene li.pop:nth-child(4) {
+    animation-delay: 1.8s;
+  }
+
+  .ex-scene li.pop:nth-child(5) {
+    animation-delay: 2.4s;
+  }
+
+  .ex-scene li.pop:nth-child(6) {
+    animation-delay: 3s;
+  }
+
+  .ex-prompt .ex-copy,
+  .ex-s7 .ex-end {
+    animation-delay: 0.4s;
+  }
+
+  .ex-browser .ex-stamp,
+  .ex-s7 .ex-end-sub {
+    animation-delay: 0.7s;
+  }
+
+  .ex-ais li.pop:nth-child(1) {
+    animation-delay: 1.4s;
+  }
+
+  .ex-ais li.pop:nth-child(2) {
+    animation-delay: 1.8s;
+  }
+
+  .ex-ais li.pop:nth-child(3) {
+    animation-delay: 2.2s;
+  }
+
+  .ex-nope li.pop:nth-child(1) {
+    animation-delay: 1.6s;
+  }
+
+  .ex-nope li.pop:nth-child(2) {
+    animation-delay: 2.2s;
+  }
+
+  .ex-caret {
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .ex-wheel {
+    animation: spin 3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+}
+
+/* 0: poster, the brand landscape */
+.ex-s0 {
+  padding: 0;
+}
+
+.ex-sun {
+  position: absolute;
+  right: 22%;
+  top: 14%;
+  width: 16cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.ex-hill,
+.ex-sea {
+  position: absolute;
+  inset-inline: -5%;
+  bottom: 0;
+  border-radius: 50% 50% 0 0;
+}
+
+.ex-hill {
+  height: 42%;
+  background: var(--flamingo);
+}
+
+.ex-sea {
+  height: 22%;
+  background: var(--pool);
+}
+
+/* 1: the blank chat */
+.ex-chat,
+.ex-browser {
+  width: 62cqi;
+  display: grid;
+  gap: 1.6cqi;
+  padding-top: 6cqi;
+}
+
+.ex-chat-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 1cqi;
+  padding: 1.4cqi 2cqi;
+  border-bottom: 2px solid var(--line);
+}
+
+.ex-chat-bar i {
+  width: 1.4cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.ex-bubble {
+  justify-self: start;
+  padding: 1cqi 2.2cqi;
+  border-radius: 2.4cqi 2.4cqi 2.4cqi 0.4cqi;
+  background: var(--note-bg);
+}
+
+.ex-bubble:nth-child(3) {
+  justify-self: center;
+}
+
+.ex-bubble:nth-child(4) {
+  justify-self: end;
+}
+
+.ex-input {
+  margin-top: 1.5cqi !important;
+  padding: 1.2cqi 2cqi;
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.ex-caret {
+  display: inline-block;
+  width: 0.25cqi;
+  height: 1em;
+  margin-left: 0.3cqi;
+  vertical-align: -0.15em;
+  background: var(--ink);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 2: answers */
+.ex-form {
+  width: 66cqi;
+}
+
+.ex-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6cqi;
+}
+
+.ex-chips li,
+.ex-ais li,
+.ex-nope li {
+  padding: 1cqi 2.4cqi;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: var(--sun);
+  color: #10224a;
+}
+
+.ex-chips li:nth-child(even) {
+  background: var(--pool);
+}
+
+/* 3: prompt into your AI */
+.ex-prompt {
+  width: 34cqi;
+  display: grid;
+  gap: 1.4cqi;
+}
+
+.ex-line {
+  height: 1.3cqi;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.ex-short {
+  width: 60%;
+}
+
+.ex-copy {
+  justify-self: start;
+  margin-top: 1cqi;
+  padding: 0.8cqi 2.6cqi;
+  border-radius: 99px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.ex-arrow {
+  width: 10cqi;
+  height: 0;
+  border-top: 0.5cqi dotted var(--ink-2);
+  position: relative;
+}
+
+.ex-arrow::after {
+  content: '';
+  position: absolute;
+  right: -0.5cqi;
+  top: -1.7cqi;
+  border: 1.4cqi solid transparent;
+  border-left-color: var(--ink-2);
+  border-right-width: 0;
+}
+
+.ex-ais {
+  display: grid;
+  gap: 1.8cqi;
+}
+
+.ex-ais li {
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* 4: the planner */
+.ex-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 24cqi);
+  gap: 2.4cqi;
+}
+
+.ex-tiles li {
+  display: grid;
+  justify-items: center;
+  gap: 1cqi;
+  padding: 2.4cqi 1cqi;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 2cqi;
+  box-shadow: 0.6cqi 0.6cqi 0 var(--ink);
+}
+
+.ex-tiles svg {
+  width: 8cqi;
+  height: 8cqi;
+  padding: 1.6cqi;
+  border-radius: 50%;
+  background: var(--sun);
+  fill: none;
+  stroke: #10224a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ex-tiles li:nth-child(3n + 2) svg {
+  background: var(--pool);
+}
+
+.ex-tiles li:nth-child(3n) svg {
+  background: var(--flamingo);
+}
+
+/* 5: private */
+.ex-browser {
+  width: 46cqi;
+  justify-items: center;
+  padding-block: 7cqi 4cqi;
+}
+
+.ex-lock {
+  width: 14cqi;
+  height: 14cqi;
+  fill: none;
+  stroke: var(--pool-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ex-stamp {
+  padding: 0.8cqi 2cqi;
+  border: 0.5cqi solid var(--flamingo-ink);
+  border-radius: 1cqi;
+  color: var(--flamingo-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 2.4cqi;
+  rotate: -6deg;
+}
+
+.ex-nope {
+  display: grid;
+  gap: 2cqi;
+}
+
+.ex-nope li {
+  background: var(--surface);
+  color: var(--ink-2);
+  text-decoration: line-through 0.4cqi var(--flamingo);
+}
+
+/* 6: wheel and globe */
+.ex-wheel,
+.ex-globe {
+  width: 34cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  box-shadow: 0.8cqi 0.8cqi 0 var(--ink);
+}
+
+.ex-wheel {
+  background: conic-gradient(var(--flamingo) 0 12.5%, var(--sun) 0 25%, var(--pool) 0 37.5%, var(--tangerine) 0 50%, var(--flamingo) 0 62.5%, var(--sun) 0 75%, var(--pool) 0 87.5%, var(--tangerine) 0);
+}
+
+.ex-globe {
+  background:
+    radial-gradient(circle at 34% 36%, var(--globe-pin) 0 1.1cqi, transparent 1.2cqi),
+    radial-gradient(circle at 64% 64%, var(--globe-pin) 0 1.1cqi, transparent 1.2cqi),
+    radial-gradient(circle at 72% 30%, var(--globe-pin) 0 1.1cqi, transparent 1.2cqi),
+    radial-gradient(ellipse 18% 13% at 34% 38%, var(--globe-land) 97%, transparent),
+    radial-gradient(ellipse 12% 18% at 64% 64%, var(--globe-land) 97%, transparent),
+    radial-gradient(ellipse 13% 9% at 72% 30%, var(--globe-land) 97%, transparent),
+    var(--globe-sea);
+}
+
+@keyframes spin {
+  from {
+    rotate: -540deg;
+  }
+}
+
+/* 7: end card */
+.ex-s7 {
+  flex-direction: column;
+  gap: 2cqi;
+}
+
+.ex-mark {
+  width: 18cqi;
+  height: 18cqi;
+}
+
+.ex-end {
+  font-size: 8cqi;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.ex-end-sub {
+  font-size: 3.6cqi;
+  color: var(--ink-2);
+}
+
+/* Controls */
+.ex-big-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: clamp(4rem, 14vw, 6rem);
+  aspect-ratio: 1;
+  border: 2px solid var(--primary-edge);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 5px 0 var(--primary-edge);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.ex-big-play:hover {
+  transform: scale(1.06);
+}
+
+.ex-big-play svg {
+  width: 45%;
+  margin-left: 8%;
+  fill: currentColor;
+}
+
+.ex-player:not([data-state='idle']) .ex-big-play {
+  display: none;
+}
+
+.ex-caption {
+  min-height: 3.3em;
+  margin-top: var(--space-4);
+  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ex-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.ex-controls .btn {
+  min-width: 7.5rem;
+}
+
+.ex-controls .btn svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.ex-controls .ex-i-pause,
+.ex-controls .ex-i-replay {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.ex-i-pause,
+.ex-i-replay,
+[data-state='playing'] .ex-i-play,
+[data-state='ended'] .ex-i-play {
+  display: none;
+}
+
+[data-state='playing'] .ex-i-pause,
+[data-state='ended'] .ex-i-replay {
+  display: inline;
+}
+
+.ex-seek {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--primary);
+}
+
+.ex-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.ex-script {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin-top: var(--space-6);
+}
+
+.ex-script summary {
+  padding: var(--space-3) var(--space-5);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ex-script > div {
+  padding: 0 var(--space-5) var(--space-2);
+}

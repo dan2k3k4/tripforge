@@ -34,6 +34,7 @@ pnpm a11y         # axe WCAG 2.2 AA on every page/step, 390 + 1366 px, light + d
 | `src/globe.ts` | Pixel globe: a 168 px canvas scaled up with `image-rendering: pixelated`, drag/keyboard to spin. |
 | `scripts/landmask.mjs` | Regenerates `src/data/land.ts`, a 2° land bitmap from Natural Earth (`world-atlas`). |
 | `src/build.ts` | The builder form. `src/home.ts` the wheel and globe. The examples page is pre-rendered by `vite-seo.ts`. |
+| `src/explain.ts` | The `/explain` one-minute pitch: HTML scenes and captions timed to `src/assets/explain.mp3` (Gemini TTS, generated once). New audio means re-timing `CUES` from its pauses (`ffmpeg -af silencedetect`). |
 | `public/_headers` | Cloudflare Pages headers: strict CSP and friends. |
 
 No runtime dependencies. Vanilla TypeScript, native `<dialog>`, `popover`, `<template>`, `<details>`, CSS custom properties and view transitions.
