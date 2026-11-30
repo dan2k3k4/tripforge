@@ -1192,6 +1192,10 @@ kbd {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 }
 
+.perks + .actions {
+  margin-top: var(--space-8);
+}
+
 .perks li {
   display: flex;
   gap: var(--space-3);
