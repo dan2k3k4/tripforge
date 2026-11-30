@@ -1,5 +1,8 @@
 import { PLACES } from './data/themes.ts';
 import { mountGlobe } from './globe.ts';
+// Inlined as a data: URI on purpose. Cloudflare Pages answers Range requests with the whole file (200, not 206),
+// so a plain <audio src> is not seekable in Chrome: every jump went back to 0:00. In memory it seeks anywhere.
+import AUDIO from './assets/explain.mp3?inline';
 
 // The one-minute pitch: switches the stage's scenes and the caption in time with the voiceover.
 // Cue times were read off the pauses in src/assets/explain.mp3 (ffmpeg silencedetect). Re-time them if the audio changes.
@@ -29,6 +32,7 @@ const seek = player.querySelector<HTMLInputElement>('[data-seek]')!;
 const time = player.querySelector<HTMLElement>('[data-time]')!;
 const label = player.querySelector<HTMLElement>('[data-play-label]')!;
 let dragging = false;
+audio.src = AUDIO;
 
 // ponytail: the real home-page globe; it pauses itself while its scene is hidden (IntersectionObserver).
 mountGlobe({ canvas: stage.querySelector('.ex-globe')!, places: PLACES, onPick: () => {}, onHover: () => {} });
