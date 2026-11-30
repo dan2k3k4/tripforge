@@ -2443,8 +2443,7 @@ textarea:focus-visible {
 }
 
 /* 6: wheel and globe */
-.ex-wheel,
-.ex-globe {
+.ex-wheel {
   width: 34cqi;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -2456,15 +2455,11 @@ textarea:focus-visible {
   background: conic-gradient(var(--flamingo) 0 12.5%, var(--sun) 0 25%, var(--pool) 0 37.5%, var(--tangerine) 0 50%, var(--flamingo) 0 62.5%, var(--sun) 0 75%, var(--pool) 0 87.5%, var(--tangerine) 0);
 }
 
+/* The home page's pixel globe itself (src/globe.ts), drifting on its own. */
 .ex-globe {
-  background:
-    radial-gradient(circle at 34% 36%, var(--globe-pin) 0 1.1cqi, transparent 1.2cqi),
-    radial-gradient(circle at 64% 64%, var(--globe-pin) 0 1.1cqi, transparent 1.2cqi),
-    radial-gradient(circle at 72% 30%, var(--globe-pin) 0 1.1cqi, transparent 1.2cqi),
-    radial-gradient(ellipse 18% 13% at 34% 38%, var(--globe-land) 97%, transparent),
-    radial-gradient(ellipse 12% 18% at 64% 64%, var(--globe-land) 97%, transparent),
-    radial-gradient(ellipse 13% 9% at 72% 30%, var(--globe-land) 97%, transparent),
-    var(--globe-sea);
+  width: 38cqi;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
 }
 
 @keyframes spin {

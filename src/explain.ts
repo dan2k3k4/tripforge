@@ -1,3 +1,6 @@
+import { PLACES } from './data/themes.ts';
+import { mountGlobe } from './globe.ts';
+
 // The one-minute pitch: switches the stage's scenes and the caption in time with the voiceover.
 // Cue times were read off the pauses in src/assets/explain.mp3 (ffmpeg silencedetect). Re-time them if the audio changes.
 const CUES: [time: number, scene: number, caption: string][] = [
@@ -26,6 +29,9 @@ const seek = player.querySelector<HTMLInputElement>('[data-seek]')!;
 const time = player.querySelector<HTMLElement>('[data-time]')!;
 const label = player.querySelector<HTMLElement>('[data-play-label]')!;
 let dragging = false;
+
+// ponytail: the real home-page globe; it pauses itself while its scene is hidden (IntersectionObserver).
+mountGlobe({ canvas: stage.querySelector('.ex-globe')!, places: PLACES, onPick: () => {}, onHover: () => {} });
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const total = () => (Number.isFinite(audio.duration) ? audio.duration : Number(seek.max));
