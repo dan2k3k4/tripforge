@@ -112,7 +112,7 @@ There are six steps, with a progress bar showing a plane on a dotted path. Every
 
 ## 4. Inspire me and the wheel
 
-- **Themes:** Christmas markets & cosy winter, New Year's Eve, Easter & spring blossom, Summer sun, Autumn colours, Ski & snow, Carnival & festivals, Northern lights, Surprise me.
+- **Themes:** Christmas markets & cosy winter, New Year's Eve, Easter & spring blossom, Summer sun, Autumn colours, Ski & snow, Carnival & festivals, Northern lights, Famous for one thing (one place per country not covered elsewhere), Surprise me.
 - Each theme has 8–12 hard-coded real destinations with a one-line pitch.
 - **Spin:** the wheel animates and lands on a postcard. "Use this destination" goes to `/build?mode=inspire&theme=…&dest=…`. The postcard also offers "Spin again" and "Let my AI suggest instead".
 - **Accessibility:** a real `<button>` with the result announced via `aria-live`. Under reduced motion the result appears instantly.
