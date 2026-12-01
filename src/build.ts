@@ -1,5 +1,5 @@
 import * as O from './data/options.ts';
-import { PRESETS } from './data/presets.ts';
+import { PRESETS, upcoming } from './data/presets.ts';
 import { ALL_THEMES, findDestination, findTheme } from './data/themes.ts';
 import { findPii, piiMessage } from './lib/pii.ts';
 import { buildPrompt, wordCount } from './lib/prompt.ts';
@@ -515,7 +515,7 @@ function fromUrl(s: TripState): TripState {
   // A link must never silently wipe a draft.
   const hasDraft = JSON.stringify(s) !== JSON.stringify(defaults());
   if ((example || q.has('dest')) && hasDraft && !confirm('Replace your saved answers with this trip?')) return s;
-  let next = example ? structuredClone(example.state) : s;
+  let next = example ? upcoming(structuredClone(example.state)) : s;
   const theme = findTheme(q.get('theme') ?? '');
   const dest = findDestination(q.get('theme') ?? '', q.get('dest') ?? '');
   if (dest) next = { ...next, mode: 'know', destination: `${dest.name}, ${dest.country}`, theme: theme!.id, multiStay: false };
