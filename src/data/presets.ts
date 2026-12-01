@@ -219,3 +219,20 @@ export const PRESETS: Preset[] = [
     }),
   },
 ];
+
+/** The preset moved forward by whole years (same season) so its first day is after `today`. */
+export function upcoming(s: TripState, today = new Date()): TripState {
+  if (!s.start) return s;
+  const now = today.toISOString().slice(0, 10);
+  let years = 0;
+  while (`${+s.start.slice(0, 4) + years}${s.start.slice(4)}` <= now) years++;
+  if (!years) return s;
+  const move = (d: string) => (d ? `${+d.slice(0, 4) + years}${d.slice(4)}` : d);
+  return {
+    ...s,
+    start: move(s.start),
+    end: move(s.end),
+    stays: s.stays.map((x) => ({ ...x, from: move(x.from), to: move(x.to) })),
+    legs: s.legs.map((x) => ({ ...x, date: move(x.date) })),
+  };
+}

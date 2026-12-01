@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FEATURES, FORMATS, HOSTS } from '../data/options.ts';
-import { PRESETS } from '../data/presets.ts';
+import { PRESETS, upcoming } from '../data/presets.ts';
 import { buildPrompt, fmtDate, nightsBetween, wordCount } from './prompt.ts';
 import { normalize, type TripState } from './state.ts';
 
@@ -114,5 +114,14 @@ describe('buildPrompt', () => {
 
   it.each(PRESETS.map((p) => [p.id, p.state] as const))('builds preset %s', (_id, state) => {
     expect(buildPrompt(state).length).toBeGreaterThan(1000);
+  });
+});
+
+describe('upcoming', () => {
+  const s = base({ start: '2027-03-12', end: '2027-03-15', legs: [{ from: 'A', to: 'B', date: '2027-03-12', mode: 'train', time: '' }] });
+  it('leaves future trips alone', () => expect(upcoming(s, new Date('2026-12-01'))).toBe(s));
+  it('moves past trips forward by whole years, every date together', () => {
+    const u = upcoming(s, new Date('2029-03-12'));
+    expect([u.start, u.end, u.legs[0].date]).toEqual(['2030-03-12', '2030-03-15', '2030-03-12']);
   });
 });

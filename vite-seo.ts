@@ -2,7 +2,7 @@
 // The site origin comes from SITE_URL (set it in Cloudflare Pages when moving to a custom domain).
 import type { Plugin } from 'vite';
 import { FEATURES, FORMATS, INTERESTS, label, PACE, PARTY } from './src/data/options.ts';
-import { PRESETS } from './src/data/presets.ts';
+import { PRESETS, upcoming } from './src/data/presets.ts';
 import { buildPrompt, fmtDate, wordCount } from './src/lib/prompt.ts';
 
 declare const process: { env: Record<string, string | undefined> }; // Node global, only used at build time
@@ -116,7 +116,7 @@ function headTags(html: string, file: string): string {
 /** The examples page as static HTML, so crawlers and AI search see the trips and prompts without running JS. */
 function examplesHtml(): string {
   return PRESETS.map((p) => {
-    const s = p.state;
+    const s = upcoming(p.state);
     const prompt = buildPrompt(s);
     const rows: [string, string][] = [
       ['Where', s.multiStay ? s.stays.map((x) => x.place).join(' → ') : s.destination],
