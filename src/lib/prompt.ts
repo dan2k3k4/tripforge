@@ -1,5 +1,5 @@
 import {
-  AIS, BUDGET_COVERS, BUDGET_STYLE, HIKE_LEVEL, INTERESTS, PACE, PARTY, REACH, RUN_SURFACE, STAY_TYPES,
+  AIS, BUDGET_COVERS, BUDGET_STYLE, HIKE_LEVEL, INTERESTS, PACE, PARTY, PURPOSE, REACH, RUN_SURFACE, STAY_TYPES,
   TIME_OF_DAY, TRAVEL_MODES, VIBES, label, type FeatureId,
 } from '../data/options.ts';
 import { findTheme } from '../data/themes.ts';
@@ -105,7 +105,7 @@ function privacy({ s }: Ctx): string {
   );
 }
 
-function trip({ s }: Ctx): string {
+function trip({ s, pdf }: Ctx): string {
   const dates =
     s.dateKind === 'fixed' && s.start && s.end
       ? `${fmtDate(s.start)} to ${fmtDate(s.end)} (${nightsBetween(s.start, s.end)} nights)`
@@ -134,13 +134,28 @@ function trip({ s }: Ctx): string {
         l.mode && `by ${label(TRAVEL_MODES, l.mode).toLowerCase()}`,
         l.date && `on ${fmtDate(l.date)}`,
         l.time && `in the ${label(TIME_OF_DAY, l.time).toLowerCase()}`,
+        l.unbooked && '(not booked yet)',
       ]
         .filter(Boolean)
         .join(' '),
     );
 
+  const events = s.events.filter((e) => e.what);
+  const eventLines = events.map((e) =>
+    [
+      `${one(e.what)}:`,
+      e.date ? fmtDate(e.date) : 'date to be decided',
+      e.at ? `around ${e.at}` : e.time && `in the ${label(TIME_OF_DAY, e.time).toLowerCase()}`,
+      e.place && `in/near ${e.place}`,
+      e.tbc && '(details still to come)',
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
+
   const body = list([
     dates && `**When:** ${dates}`,
+    s.purpose !== 'holiday' && `**Kind of trip:** ${label(PURPOSE, s.purpose).toLowerCase()}`,
     s.home && `**Travelling from:** ${s.home}`,
     who.length > 0 && `**Who:** ${who.join(', ')}`,
     s.mode === 'know' && s.destination && `**Where:** ${one(s.destination)}`,
@@ -150,7 +165,48 @@ function trip({ s }: Ctx): string {
   ]);
   const staysBlock = stayLines.length ? `\n\n**We stay in different places:**\n${list(stayLines)}` : '';
   const legsBlock = legLines.length ? `\n\n**Getting there and around:**\n${list(legLines)}` : '';
-  return section('My trip', body + staysBlock + legsBlock);
+  const eventsBlock = eventLines.length
+    ? `\n\n**Fixed events (plan around these):**\n${list(eventLines)}\n\nPlan each day around these events: keep the hours before one light so I arrive rested, no early start or morning run the day after a late one, and leave a travel buffer to get there and back.${has(s, 'calendar') && !pdf ? ' Add each one as its own event in the calendar download.' : ''}${events.some((e) => e.tbc) ? ' Where details are still to come, leave placeholders such as `[[ADD LOCALLY: venue address]]` and `[[ADD LOCALLY: start time]]`.' : ''}`
+    : '';
+  return section('My trip', body + staysBlock + legsBlock + eventsBlock);
+}
+
+function purpose({ s, pdf }: Ctx): string {
+  const work = list([
+    `An **expense log** for work receipts (date, what, amount, currency, paid by me or the company)${pdf ? ' as a page to fill in by hand' : ', saved only on the device, with a CSV export for my expense claim'}.`,
+    'Keep the time around the work parts light: short, easy outings, no packed evenings before an early start.',
+    'My employer may book some travel or the hotel: ask me what is already arranged before suggesting bookings.',
+  ]);
+  const friends = list([
+    'Favour time together with the people I am visiting over solo sightseeing; offer things to do with them as well as alone.',
+    'Suggest a host gift that fits (something from home, or a local treat to bring).',
+    'Do not over-schedule: leave whole half-days open for whatever they have planned.',
+  ]);
+  switch (s.purpose) {
+    case 'work':
+      return section('This is a work trip', work);
+    case 'friends':
+      return section('I am visiting friends or family', friends);
+    case 'mixed':
+      return section('This trip mixes work and free time', `Mark each day as work or free time.\n\n${work}`);
+    default:
+      return '';
+  }
+}
+
+function unbooked({ s }: Ctx): string {
+  const stays = s.stays.filter((x) => x.type === 'undecided');
+  const legs = s.legs.some((l) => l.unbooked && (l.from || l.to));
+  if (!stays.length && !legs) return '';
+  return section(
+    'Not booked yet',
+    list([
+      stays.length > 0 &&
+        'Where a stay is not booked yet, use a central landmark of that place (the main square or the main station) as a stand-in for everything that depends on the exact address: run start points, transfers, walking times. Label it “stand-in until booked” wherever it appears, and explain in the README (or your hand-over notes) how to swap it for the real place once I know it.',
+      legs &&
+        'For each journey that is not booked yet: tell me when tickets usually go on sale, which official app or site to book on, and whether seats are reserved or need a reservation. Leave `[[ADD LOCALLY: departure time]]` for the time.',
+    ]),
+  );
 }
 
 function inspire({ s }: Ctx): string {
@@ -204,7 +260,7 @@ function runs({ s, agent, hosted }: Ctx): string {
   if (!s.runs) return '';
   const routes =
     agent && hosted
-      ? 'Generate each route as GPX with BRouter (brouter.de, a free routing engine) using a running or hiking profile, check it does not double back on itself, and draw it on the map.'
+      ? 'Generate each route as GPX with BRouter (brouter.de, a free routing engine) using a running or hiking profile, and draw it on the map. BRouter adds out-and-back stubs when a waypoint sits off the natural line: cut any stretch under about 700 m that returns to where it started by retracing itself, then measure the cleaned route and give its real length, so “5, 7, 10 km” really are.'
       : 'Link to existing, published routes you actually found (Strava routes or segments, Komoot, AllTrails, parkrun, local running clubs, official city routes) and describe them. Never invent GPS coordinates or route lines.';
   return section(
     'Runs',
@@ -376,6 +432,8 @@ function sections(c: Ctx): string {
     has(s, 'tips') &&
       `**Local tips:** currency, card or cash, tipping, etiquette, common scams, and entry rules for travellers from ${home || 'my country'} (link official sources).`,
     has(s, 'phrases') && '**Phrases:** 20 to 30 handy phrases in the local language(s) with simple pronunciation.',
+    has(s, 'phrases') && agent && s.phraseAudio &&
+      "**Phrase audio:** one MP3 per phrase from a text-to-speech API I have a key for (ask me which; the key stays in an environment variable and is never committed). Trim the speech engine's lead-in and tail, then pad exactly 0.5 s of silence before and after so phones never clip the start. A 🔊 button per phrase plays it through one shared player. Precache the files so they work offline, and add `media-src 'self'` to the CSP. Make the script resumable: skip files that already exist and stop cleanly when a daily quota runs out. Also **flashcards** drawn from the phrase table: choose a topic, either direction (local language first or mine first), flip to check.",
     has(s, 'plugs') && '**Plugs, power & SIM:** plug type, voltage, whether we need an adapter, and mobile data, roaming or eSIM options.',
     has(s, 'emergency') &&
       '**Emergency card** (must work offline): local emergency numbers, the nearest hospital to each stay area, my country’s embassy or consulate (link), and the placeholder `[[ADD LOCALLY: travel insurance hotline and policy number]]`.',
@@ -383,6 +441,8 @@ function sections(c: Ctx): string {
       (live
         ? `**Money:** a currency converter using Frankfurter (free, no key: api.frankfurter.app), and a simple expense tracker saved only on the device${s.budgetMax ? `, with our budget of ${s.budgetMax} ${s.currency} as the target` : ''}.`
         : '**Money:** an exchange-rate table (dated) and a page to note spending.'),
+    live &&
+      '**Fill-in fields:** details I will only learn later (hotel name, train times, seat, venue, insurance) go in input fields on the page, saved only on the device (localStorage), never in the files or the repository. Every `[[ADD LOCALLY: …]]` placeholder becomes one of these.',
     has(s, 'calendar') && live && '**Add to calendar:** an `.ics` download for the whole trip and for each day, generated in the browser.',
     has(s, 'marine') &&
       `**Sea or snow conditions:** whichever fits the trip: waves and water temperature (Open-Meteo Marine API) or snow depth and fresh snow, with a simple good / so-so / skip call for swimming, snorkelling or skiing.`,
@@ -457,7 +517,7 @@ export function buildPrompt(s: TripState): string {
     safe: publicSafe(s),
     aiName: s.ai !== 'other' ? label(AIS, s.ai) : '',
   };
-  return [intro, privacy, trip, inspire, enjoy, budget, runs, hikes, workflow, accuracy, format, sections, look, technical, start]
+  return [intro, privacy, trip, purpose, unbooked, inspire, enjoy, budget, runs, hikes, workflow, accuracy, format, sections, look, technical, start]
     .map((b) => b(c))
     .filter(Boolean)
     .join('\n\n')

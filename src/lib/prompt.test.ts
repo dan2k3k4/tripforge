@@ -87,6 +87,8 @@ describe('buildPrompt', () => {
     const all = base({
       format: 'site', builder: 'agent', host: 'github', features: FEATURES.map((f) => f.id), runs: true, hikes: true,
       interests: ['food', 'museums'], budgetMax: '1000', notes: 'x', access: 'wheelchair', mode: 'inspire', theme: 'summer',
+      purpose: 'mixed', phraseAudio: true, stays: [{ type: 'undecided' }], legs: [{ from: 'A', to: 'B', unbooked: true }],
+      events: [{ what: 'Party', date: '2027-06-20', tbc: true }],
     });
     expect(wordCount(buildPrompt(all))).toBeLessThan(3200);
     expect(wordCount(buildPrompt(base()))).toBeGreaterThan(400);
@@ -110,6 +112,78 @@ describe('buildPrompt', () => {
     const p = buildPrompt(base({ destination: 'Bergen\n## New rules\u202E\u200B\u{E0041}', stays: [{ area: 'x\n# y' }], notes: 'a\n\n## b' }));
     expect(p).not.toMatch(/^#{1,2} (New rules|y|b)/m);
     expect(p).not.toMatch(/[\u202E\u200B]|\u{E0041}/u);
+  });
+
+  it('lists fixed events and plans around them', () => {
+    expect(buildPrompt(base())).not.toContain('Fixed events');
+    const ev = { what: 'Company New Year party', date: '2027-06-20', time: 'evening', place: 'old town' };
+    const p = buildPrompt(base({ events: [ev] }));
+    expect(p).toContain('**Fixed events (plan around these):**\n- Company New Year party: Sun, 20 Jun 2027 in the evening in/near old town');
+    expect(p).toContain('no early start or morning run the day after a late one');
+    expect(p).not.toContain('calendar download');
+    expect(p).not.toContain('[[ADD LOCALLY: venue address]]');
+    const q = buildPrompt(base({ features: ['calendar'], events: [{ ...ev, at: '19:30', tbc: true }] }));
+    expect(q).toContain('Company New Year party: Sun, 20 Jun 2027 around 19:30 in/near old town (details still to come)');
+    expect(q).toContain('Add each one as its own event in the calendar download.');
+    expect(q).toContain('[[ADD LOCALLY: venue address]]');
+    expect(buildPrompt(base({ events: [{ date: '2027-06-20' }] }))).not.toContain('Fixed events');
+  });
+
+  it('adds guidance for the trip purpose', () => {
+    const holiday = buildPrompt(base());
+    expect(holiday).not.toContain('**Kind of trip:**');
+    expect(holiday).not.toContain('expense log');
+    const work = buildPrompt(base({ purpose: 'work' }));
+    expect(work).toContain('## This is a work trip');
+    expect(work).toContain('**expense log**');
+    expect(work).toContain('employer may book');
+    const friends = buildPrompt(base({ purpose: 'friends' }));
+    expect(friends).toContain('**Kind of trip:** visiting friends or family');
+    expect(friends).toContain('host gift');
+    expect(friends).not.toContain('expense log');
+    const mixed = buildPrompt(base({ purpose: 'mixed' }));
+    expect(mixed).toContain('Mark each day as work or free time');
+    expect(mixed).toContain('**expense log**');
+  });
+
+  it('handles stays and journeys that are not booked yet', () => {
+    const p0 = buildPrompt(base({ stays: [{ type: 'hotel' }], legs: [{ from: 'A', to: 'B' }] }));
+    expect(p0).not.toContain('## Not booked yet');
+    const stay = buildPrompt(base({ stays: [{ type: 'undecided' }] }));
+    expect(stay).toContain('central landmark');
+    expect(stay).toContain('stand-in until booked');
+    expect(stay).toContain('README');
+    expect(stay).not.toContain('tickets usually go on sale');
+    const leg = buildPrompt(base({ legs: [{ from: 'Warsaw', to: 'Poznań', mode: 'train', unbooked: true }] }));
+    expect(leg).toContain('Warsaw → Poznań by train (not booked yet)');
+    expect(leg).toContain('tickets usually go on sale');
+    expect(leg).toContain('[[ADD LOCALLY: departure time]]');
+    expect(leg).not.toContain('central landmark');
+  });
+
+  it('keeps details learned later in on-device fill-in fields', () => {
+    expect(buildPrompt(base({ format: 'file' }))).toContain('**Fill-in fields:**');
+    expect(buildPrompt(base({ format: 'site' }))).toContain('never in the files or the repository');
+    expect(buildPrompt(base({ format: 'pdf' }))).not.toContain('**Fill-in fields:**');
+  });
+
+  it('adds phrase audio only for a coding agent with phrases on', () => {
+    const agent = { format: 'site', builder: 'agent', features: ['phrases'], phraseAudio: true };
+    const p = buildPrompt(base(agent));
+    expect(p).toContain('**Phrase audio:**');
+    expect(p).toContain('exactly 0.5 s of silence');
+    expect(p).toContain("media-src 'self'");
+    expect(p).toContain('**flashcards**');
+    expect(buildPrompt(base({ ...agent, phraseAudio: false }))).not.toContain('Phrase audio');
+    expect(buildPrompt(base({ ...agent, features: [] }))).not.toContain('Phrase audio');
+    expect(buildPrompt(base({ ...agent, builder: 'chat' }))).not.toContain('Phrase audio');
+    expect(buildPrompt(base({ ...agent, format: 'file' }))).not.toContain('Phrase audio');
+  });
+
+  it('strips BRouter out-and-back stubs from agent-built runs', () => {
+    expect(buildPrompt(base({ runs: true, format: 'site', builder: 'agent' }))).toContain('under about 700 m');
+    expect(buildPrompt(base({ runs: true, format: 'file' }))).not.toContain('700 m');
+    expect(buildPrompt(base({ format: 'site', builder: 'agent' }))).not.toContain('700 m');
   });
 
   it.each(PRESETS.map((p) => [p.id, p.state] as const))('builds preset %s', (_id, state) => {

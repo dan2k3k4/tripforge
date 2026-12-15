@@ -16,6 +16,13 @@ export const REACH = [
   { id: 'anywhere', label: 'Anywhere in the world' },
 ] as const satisfies readonly Option[];
 
+export const PURPOSE = [
+  { id: 'holiday', label: 'Holiday' },
+  { id: 'work', label: 'Work trip, conference or company event' },
+  { id: 'friends', label: 'Visiting friends or family' },
+  { id: 'mixed', label: 'A mix of work and holiday' },
+] as const satisfies readonly Option[];
+
 export const STAY_TYPES = [
   { id: 'hotel', label: 'Hotel' },
   { id: 'rental', label: 'Holiday rental / Airbnb' },

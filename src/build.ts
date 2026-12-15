@@ -3,7 +3,7 @@ import { PRESETS, upcoming } from './data/presets.ts';
 import { ALL_THEMES, findDestination, findTheme } from './data/themes.ts';
 import { findPii, piiMessage } from './lib/pii.ts';
 import { buildPrompt, wordCount } from './lib/prompt.ts';
-import { defaults, emptyLeg, emptyStay, missing, normalize, type TripState } from './lib/state.ts';
+import { defaults, emptyEvent, emptyLeg, emptyStay, missing, normalize, type TripState } from './lib/state.ts';
 
 const STORE = 'tripforge:answers:v1';
 const STEP_TITLES = ['Basics', 'Stays & travel', 'What you love', 'Features', 'Format', 'Look & feel'];
@@ -13,6 +13,7 @@ type Opt = { id: string; label: string; hint?: string };
 const asOpts = (xs: readonly (string | Opt)[]): Opt[] => xs.map((x) => (typeof x === 'string' ? { id: x, label: x } : x));
 const SOURCES: Record<string, Opt[]> = {
   REACH: asOpts(O.REACH),
+  PURPOSE: asOpts(O.PURPOSE),
   THEMES: ALL_THEMES.map((t) => ({ id: t.id, label: t.name })),
   MONTHS: asOpts(O.MONTHS),
   PARTY: asOpts(O.PARTY),
@@ -98,7 +99,9 @@ function checkPii(input: HTMLInputElement | HTMLTextAreaElement) {
 
 // ---------------- Repeatable rows ----------------
 
-function addRow(kind: 'stays' | 'legs', data: Record<string, string> = {}) {
+type Kind = 'stays' | 'legs' | 'events';
+
+function addRow(kind: Kind, data: Record<string, unknown> = {}) {
   const tpl = $<HTMLTemplateElement>(`#tpl-${kind}`);
   const row = (tpl.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
   const n = ++uid;
@@ -109,7 +112,11 @@ function addRow(kind: 'stays' | 'legs', data: Record<string, string> = {}) {
   }
   renderOptions(row);
   attachPii(row);
-  for (const el of $$<HTMLInputElement | HTMLSelectElement>('[data-key]', row)) el.value = data[el.dataset.key!] ?? '';
+  for (const el of $$<HTMLInputElement | HTMLSelectElement>('[data-key]', row)) {
+    const v = data[el.dataset.key!];
+    if (el.type === 'checkbox') (el as HTMLInputElement).checked = v === true;
+    else el.value = typeof v === 'string' ? v : '';
+  }
   $(`#${kind}`).append(row);
   renumber(kind);
   return row;
@@ -121,13 +128,15 @@ function renumber(kind: string) {
 
 function readRows(kind: string) {
   return $$('.repeat-row', $(`#${kind}`)).map((r) =>
-    Object.fromEntries($$<HTMLInputElement | HTMLSelectElement>('[data-key]', r).map((el) => [el.dataset.key!, el.value])),
+    Object.fromEntries(
+      $$<HTMLInputElement | HTMLSelectElement>('[data-key]', r).map((el) => [el.dataset.key!, el.type === 'checkbox' ? (el as HTMLInputElement).checked : el.value]),
+    ),
   );
 }
 
 // ---------------- Form <-> state ----------------
 
-const BOOLS = ['multiStay', 'runs', 'hikes'] as const;
+const BOOLS = ['multiStay', 'runs', 'hikes', 'phraseAudio'] as const;
 const MULTI = ['interests', 'budgetCovers', 'features'] as const;
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | RadioNodeList | null;
 
@@ -140,13 +149,14 @@ function readForm(): TripState {
   raw.accent = fd.has('accentOn') ? fd.get('accent') : '';
   raw.stays = raw.multiStay ? readRows('stays') : [{ ...emptyStay(), type: fd.get('stayType'), area: fd.get('stayArea') }];
   raw.legs = readRows('legs');
+  raw.events = readRows('events');
   return normalize(raw);
 }
 
 function writeForm(s: TripState) {
   form.reset();
   for (const [k, v] of Object.entries(s)) {
-    if (k === 'stays' || k === 'legs' || k === 'accent') continue;
+    if (k === 'stays' || k === 'legs' || k === 'events' || k === 'accent') continue;
     const el = field(k);
     if (!el) continue;
     if (Array.isArray(v)) {
@@ -165,8 +175,10 @@ function writeForm(s: TripState) {
   (field('stayArea') as HTMLInputElement).value = single?.area ?? '';
   $('#stays').replaceChildren();
   $('#legs').replaceChildren();
+  $('#events').replaceChildren();
   if (s.multiStay) for (const st of s.stays) addRow('stays', st);
   for (const l of s.legs) addRow('legs', l);
+  for (const ev of s.events) addRow('events', ev);
   for (const el of $$<HTMLInputElement | HTMLTextAreaElement>('[data-pii]', form)) checkPii(el);
 }
 
@@ -177,6 +189,7 @@ function updateVisibility(s: TripState) {
     Object.entries(s).map(([k, v]) => [k, typeof v === 'boolean' ? String(v) : Array.isArray(v) ? v.join(' ') : String(v)]),
   );
   values.accentOn = String((field('accentOn') as HTMLInputElement).checked);
+  values.audioOffer = String(s.format === 'site' && s.builder === 'agent' && s.features.includes('phrases'));
   for (const el of $$<HTMLElement>('[data-when]', form)) {
     const [key, opts] = el.dataset.when!.split(':');
     el.hidden = !opts.split('|').includes(values[key]);
@@ -311,8 +324,8 @@ form.addEventListener('click', (e) => {
   const t = e.target as Element;
   const add = t.closest<HTMLButtonElement>('[data-add]');
   if (add) {
-    const kind = add.dataset.add as 'stays' | 'legs';
-    const row = addRow(kind, kind === 'legs' ? (emptyLeg() as unknown as Record<string, string>) : {});
+    const kind = add.dataset.add as Kind;
+    const row = addRow(kind, kind === 'legs' ? emptyLeg() : kind === 'events' ? emptyEvent() : {});
     $<HTMLInputElement>('[data-key]', row).focus();
     render();
     return;

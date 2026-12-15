@@ -50,6 +50,11 @@
               </div>
             </fieldset>
 
+            <fieldset>
+              <legend>What kind of trip is it?</legend>
+              <div class="options wide" data-options="PURPOSE" data-type="radio" data-name="purpose"></div>
+            </fieldset>
+
             <div class="field" data-when="mode:know">
               <label for="destination">Where are you going? <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
               <input type="text" id="destination" name="destination" placeholder="e.g. Lisbon, or the Scottish Highlands" maxlength="300" aria-describedby="destination-hint" />
@@ -162,6 +167,14 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
               Add a journey
             </button>
+
+            <h3 class="legs-title">Fixed events</h3>
+            <p class="hint">Anything the days must fit around: a party, a talk, a match, a wedding. Area and rough time only.</p>
+            <div id="events"></div>
+            <button class="btn btn-ghost btn-small" type="button" data-add="events">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+              Add an event
+            </button>
           </section>
 
           <!-- Step 3 -->
@@ -266,6 +279,10 @@
               <legend class="visually-hidden">Features</legend>
               <div class="options wide" data-options="FEATURES" data-type="checkbox" data-name="features"></div>
             </fieldset>
+            <div data-when="audioOffer:true">
+              <label class="toggle-row"><input type="checkbox" name="phraseAudio" aria-describedby="phraseAudio-hint" /> Phrase audio and flashcards</label>
+              <p class="hint" id="phraseAudio-hint">Your coding agent makes a short recording of each phrase with a text-to-speech service you have a key for.</p>
+            </div>
           </section>
 
           <!-- Step 5 -->
@@ -454,6 +471,24 @@
             <div class="field"><label data-for="date">Date</label><input type="date" data-key="date" /></div>
             <div class="field"><label data-for="time">Time of day</label><select data-key="time" data-options="TIME_OF_DAY" data-empty="Any time"></select></div>
           </div>
+          <label class="toggle-row"><input type="checkbox" data-key="unbooked" /> Not booked yet</label>
+        </fieldset>
+      </template>
+
+      <template id="tpl-events">
+        <fieldset class="repeat-row" data-row="events">
+          <legend>Event <span data-n></span></legend>
+          <button class="btn btn-ghost btn-small remove" type="button" data-remove>Remove<span class="visually-hidden"> this event</span></button>
+          <div class="row">
+            <div class="field"><label data-for="what">What</label><input type="text" data-key="what" maxlength="300" placeholder="e.g. Company New Year party" /></div>
+            <div class="field"><label data-for="place">Where (area)</label><input type="text" data-key="place" maxlength="300" placeholder="e.g. Poznań old town" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-for="date">Date</label><input type="date" data-key="date" /></div>
+            <div class="field"><label data-for="time">Starts</label><select data-key="time" data-options="TIME_OF_DAY" data-empty="Any time"></select></div>
+            <div class="field"><label data-for="at">At about (optional)</label><input type="time" data-key="at" /></div>
+          </div>
+          <label class="toggle-row"><input type="checkbox" data-key="tbc" /> Details still to come</label>
         </fieldset>
       </template>
     </main>

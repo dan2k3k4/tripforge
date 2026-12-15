@@ -1,15 +1,18 @@
 import {
   AIS, BUDGET_COVERS, BUDGET_STYLE, BUILDERS, CLOCKS, CURRENCIES, FEATURES, FORMATS, HIKE_LEVEL, HOSTS, INTERESTS,
-  LANGUAGES, MONTHS, PACE, PARTY, REACH, RUN_SURFACE, SCHEMES, STAY_TYPES, TIME_OF_DAY, TRAVEL_MODES, UNITS, VIBES,
+  LANGUAGES, MONTHS, PACE, PARTY, PURPOSE, REACH, RUN_SURFACE, SCHEMES, STAY_TYPES, TIME_OF_DAY, TRAVEL_MODES, UNITS, VIBES,
   type Option,
 } from '../data/options.ts';
 import { ALL_THEMES } from '../data/themes.ts';
 
 export type Stay = { place: string; from: string; to: string; type: string; area: string };
-export type Leg = { from: string; to: string; date: string; mode: string; time: string };
+export type Leg = { from: string; to: string; date: string; mode: string; time: string; unbooked: boolean };
+// A fixed point in the trip (a party, a conference talk, a match). `at` is an optional HH:MM, `tbc`: details still to come.
+export type TripEvent = { what: string; date: string; time: string; at: string; place: string; tbc: boolean };
 
 export type TripState = {
   mode: 'know' | 'inspire';
+  purpose: string;
   dateKind: 'fixed' | 'flex';
   start: string;
   end: string;
@@ -25,6 +28,7 @@ export type TripState = {
   multiStay: boolean;
   stays: Stay[];
   legs: Leg[];
+  events: TripEvent[];
   pace: string;
   interests: string[];
   runs: boolean;
@@ -34,6 +38,7 @@ export type TripState = {
   hikes: boolean;
   hikeLevel: string;
   hikeMax: string;
+  phraseAudio: boolean;
   diet: string;
   access: string;
   notes: string;
@@ -56,10 +61,12 @@ export type TripState = {
 };
 
 export const emptyStay = (): Stay => ({ place: '', from: '', to: '', type: '', area: '' });
-export const emptyLeg = (): Leg => ({ from: '', to: '', date: '', mode: '', time: '' });
+export const emptyLeg = (): Leg => ({ from: '', to: '', date: '', mode: '', time: '', unbooked: false });
+export const emptyEvent = (): TripEvent => ({ what: '', date: '', time: '', at: '', place: '', tbc: false });
 
 export const defaults = (): TripState => ({
   mode: 'know',
+  purpose: 'holiday',
   dateKind: 'fixed',
   start: '',
   end: '',
@@ -75,6 +82,7 @@ export const defaults = (): TripState => ({
   multiStay: false,
   stays: [],
   legs: [],
+  events: [],
   pace: '',
   interests: [],
   runs: false,
@@ -84,6 +92,7 @@ export const defaults = (): TripState => ({
   hikes: false,
   hikeLevel: 'moderate',
   hikeMax: '',
+  phraseAudio: false,
   diet: '',
   access: '',
   notes: '',
@@ -129,6 +138,7 @@ const num = (v: unknown, min: number, max: number) => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) && n >= min && n <= max ? String(Math.round(n)) : '';
 };
+const clock = (v: unknown) => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '');
 const hexColor = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '');
 const rows = <T>(v: unknown, f: (r: Record<string, unknown>) => T) =>
   Array.isArray(v) ? v.slice(0, MAX_ROWS).filter((r) => r && typeof r === 'object').map((r) => f(r as Record<string, unknown>)) : [];
@@ -139,6 +149,7 @@ export function normalize(input: unknown): TripState {
   const base = defaults();
   return {
     mode: o.mode === 'inspire' ? 'inspire' : 'know',
+    purpose: oneOf(o.purpose, PURPOSE, base.purpose),
     dateKind: o.dateKind === 'flex' ? 'flex' : 'fixed',
     start: isoDate(o.start),
     end: isoDate(o.end),
@@ -165,6 +176,15 @@ export function normalize(input: unknown): TripState {
       date: isoDate(r.date),
       mode: oneOf(r.mode, TRAVEL_MODES),
       time: oneOf(r.time, TIME_OF_DAY),
+      unbooked: r.unbooked === true,
+    })),
+    events: rows(o.events, (r) => ({
+      what: str(r.what),
+      date: isoDate(r.date),
+      time: oneOf(r.time, TIME_OF_DAY),
+      at: clock(r.at),
+      place: str(r.place),
+      tbc: r.tbc === true,
     })),
     pace: oneOf(o.pace, PACE),
     interests: someOf(o.interests, INTERESTS),
@@ -175,6 +195,7 @@ export function normalize(input: unknown): TripState {
     hikes: o.hikes === true,
     hikeLevel: oneOf(o.hikeLevel, HIKE_LEVEL, base.hikeLevel),
     hikeMax: str(o.hikeMax, 40),
+    phraseAudio: o.phraseAudio === true,
     diet: str(o.diet),
     access: long(o.access),
     notes: long(o.notes),

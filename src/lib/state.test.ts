@@ -23,8 +23,39 @@ describe('normalize', () => {
   });
 
   it('round-trips through JSON (export / import)', () => {
-    const s = normalize({ mode: 'inspire', theme: 'christmas', dateKind: 'flex', month: 'December', nights: '5', pace: 'chill', stays: [{ place: 'Vienna', type: 'hotel' }] });
+    const s = normalize({
+      mode: 'inspire', theme: 'christmas', dateKind: 'flex', month: 'December', nights: '5', pace: 'chill', purpose: 'friends',
+      stays: [{ place: 'Vienna', type: 'hotel' }], legs: [{ from: 'A', unbooked: true }], events: [{ what: 'Ball', at: '20:00', tbc: true }],
+    });
     expect(normalize(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+
+  it('defaults the trip purpose to holiday and rejects unknown ones', () => {
+    expect(defaults().purpose).toBe('holiday');
+    expect(normalize({ purpose: 'work' }).purpose).toBe('work');
+    expect(normalize({ purpose: 'heist' }).purpose).toBe('holiday');
+    expect(normalize({ purpose: 3 }).purpose).toBe('holiday');
+  });
+
+  it('validates events, unbooked legs and phrase audio from imported JSON', () => {
+    const s = normalize({
+      events: [
+        { what: 'Party\u200B', date: '2027-12-31', time: 'evening', at: '19:30', place: 'old town', tbc: true, evil: 1 },
+        { what: 42, date: 'soon', time: 'midnight', at: '25:99', place: ['x'], tbc: 'yes' },
+        'junk',
+        null,
+      ],
+      legs: [{ from: 'A', to: 'B', unbooked: true }, { from: 'C', unbooked: 'true' }],
+      phraseAudio: 'yes',
+    });
+    expect(s.events).toEqual([
+      { what: 'Party', date: '2027-12-31', time: 'evening', at: '19:30', place: 'old town', tbc: true },
+      { what: '', date: '', time: '', at: '', place: '', tbc: false },
+    ]);
+    expect(s.legs.map((l) => l.unbooked)).toEqual([true, false]);
+    expect(s.phraseAudio).toBe(false);
+    expect(normalize({ phraseAudio: true }).phraseAudio).toBe(true);
+    expect(normalize({ events: Array.from({ length: 50 }, () => ({ what: 'x' })) }).events.length).toBe(20);
   });
 
   it('keeps an explicitly empty feature list', () => {
