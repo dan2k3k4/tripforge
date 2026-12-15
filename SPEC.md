@@ -37,6 +37,7 @@ There are six steps, with a progress bar showing a plane on a dotted path. Every
 
 ### Step 1: Trip basics (required core)
 - **Mode:** "I know where I'm going" / "Help me pick (Inspire me)".
+- **Kind of trip (radio):** holiday (default), work trip / conference / company event, visiting friends or family, mixed.
 - **Dates:** fixed start and end, *or* flexible (month or season plus number of nights).
 - **Home region:** country or city level.
 - **Travellers:** count, plus type (solo, couple, family with kid ages, friends group).
@@ -45,7 +46,8 @@ There are six steps, with a progress bar showing a plane on a dotted path. Every
 
 ### Step 2: Stays and travel
 - **"I stay in different places":** reveals a repeatable **Stay** row with location, from and to dates, type (hotel, Airbnb, hut, camping, friends, undecided), and an optional name or area. Otherwise a single stay spans the trip.
-- **Repeatable Leg:** from, to, date, mode (flight, train, car, bus, ferry, bike, foot), time of day. Numbers are never asked for.
+- **Repeatable Leg:** from, to, date, mode (flight, train, car, bus, ferry, bike, foot), time of day, and a "not booked yet" checkbox. Numbers are never asked for.
+- **Repeatable Event** (fixed points the days fit around): what (free text), date, start time of day or an approximate time (`HH:MM`), place at area level, and a "details still to come" checkbox. The free-text fields get the PII hint like all other free text.
 
 ### Step 3: What you love
 - **Pace (radio):** chill / balanced / packed.
@@ -88,6 +90,7 @@ There are six steps, with a progress bar showing a plane on a dotted path. Every
 - Accessibility notes per venue
 - Souvenir list
 - Shared notes
+- Phrase audio and flashcards: only offered when Phrases is on and a coding agent builds a hosted site (off by default)
 
 ### Step 5: Format and hosting
 - **Your AI:** Claude, ChatGPT, Gemini, Copilot, Le Chat, other or local (default "other"). It tweaks the artifact/canvas wording, web-search and temporary-chat hints.
@@ -123,19 +126,24 @@ There are six steps, with a progress bar showing a plane on a dotted path. Every
 - Built from modular blocks: only the enabled sections are included. Target length is about 1,500–3,000 words, with a live word count.
 - **Flow:** research (web search) → propose activities, runs, hikes, webcams → batch of clarifying questions → confirm → build. If the AI has no web access, it must say so and must not invent anything.
 - **Links and webcams:** every link is found by search and opened before it's used. Webcams are linked stills or links, never iframes, and each image host goes on the CSP `img-src` allowlist. If a link can't be verified, it's listed as "check yourself" and not embedded. No webcam found means no webcam section.
-- **Routes:** a hosted site built by a coding agent uses BRouter to make GPX. Every other format links to existing published routes (Komoot, AllTrails, Strava, official trails) and never invents coordinates. Morning runs are loops from the stay's area, with distance, surface and a "back by" time.
+- **Routes:** a hosted site built by a coding agent uses BRouter to make GPX. Every other format links to existing published routes (Komoot, AllTrails, Strava, official trails) and never invents coordinates. Morning runs are loops from the stay's area, with distance, surface and a "back by" time. BRouter routes get out-and-back stubs stripped (stretches under ~700 m that return to their start by retracing themselves) and report their real length after cleaning.
 - **Maps:** hosted sites get a Leaflet map with OSM tiles. Other formats get "Open in OSM / Google / Apple Maps" links per place.
 - **Weather:**
   - **Hosted + git:** MET via GitHub Actions every 3 hours into `weather.json` (User-Agent contact is the repo URL, never an email), plus live Open-Meteo, plus ERA5 climate fallback.
   - **Single file or artifact:** live Open-Meteo, plus an "Open on Yr.no" link per location, plus a climate summary baked in at build time.
   - **PDF:** climate summary, plus Yr links and QR codes.
   - Sunrise and sunset are computed in the browser.
+- **Fixed events:** listed under "My trip". The AI plans each day around them (light hours before, no early start or morning run after a late one, travel buffers), adds each as its own calendar event when the `.ics` feature is on, and leaves `[[ADD LOCALLY: venue address]]`-style placeholders when details are still to come.
+- **Trip purpose:** holiday adds nothing. Work: an on-device expense log for receipts (CSV export), light non-work time, the employer may book things. Visiting friends or family: time together over solo plans, a host-gift idea, no over-scheduling. Mixed: days marked work or free, plus the work guidance.
+- **Not booked yet:** a stay of type "Not booked yet" makes the AI use a central landmark of that place as a labelled stand-in for anything that depends on the exact stay (run start points, transfers), and explain in the README how to swap it. A leg marked not booked gets booking guidance (when tickets go on sale, which official app or site, whether seats are reserved) and a `[[ADD LOCALLY: departure time]]` placeholder.
+- **Phrase audio** (coding agent only): one MP3 per phrase from a TTS API the user has a key for (never committed), lead-in and tail trimmed and exactly 0.5 s of silence padded on each side so phones never clip, a 🔊 button per phrase with one shared player, precached for offline, CSP `media-src 'self'`, a script that resumes cleanly when a daily quota runs out. Plus flashcards from the phrase table, by topic, either direction.
 - **Budget:** keep suggestions within the budget, flag anything that breaks it, give a cost per day, and seed the expense tracker if that module is on.
 - **House style** (fixed, not configurable):
   - All trip content in JSON data files.
   - Strict CSP `_headers` and noindex.
   - Mobile-first; opens on today, or a countdown before the trip.
   - Checklists in `localStorage`.
+  - Details learned later (hotel name, train times, seat, venue, insurance) go in fill-in fields saved to `localStorage` only, never in the files or repo (not for PDF).
   - Vibe-matched SVG motifs and subtle motion that respects `prefers-reduced-motion`.
   - WCAG 2.2 AA.
   - A validation script.

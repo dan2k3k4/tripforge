@@ -35,6 +35,20 @@ describe('findPii', () => {
     expect(findPii(text)).toEqual([]);
   });
 
+  // Fixed-event fields (what, place) are free text too.
+  it.each([
+    ['Company party, ticket code QX7P2LM', 'booking'],
+    ['Venue at 12 Market Street', 'address'],
+    ['Dinner on Hauptstrasse 5', 'address'],
+  ])('flags event text %s', (text, kind) => {
+    expect(findPii(text)).toContain(kind);
+  });
+
+  it.each(['Company New Year party', 'Poznań old town', 'Wedding near the cathedral', 'Match at the national stadium'])(
+    'leaves event text alone: %s',
+    (text) => expect(findPii(text)).toEqual([]),
+  );
+
   it('does not report a card as a phone too', () => {
     expect(findPii('4111 1111 1111 1111')).toEqual(['card']);
   });

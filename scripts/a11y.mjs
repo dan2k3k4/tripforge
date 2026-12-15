@@ -55,6 +55,7 @@ for (const vp of VIEWPORTS) {
           if (i === 1) {
             await page.check('input[name="multiStay"]');
             await page.click('[data-add="legs"]');
+            await page.click('[data-add="events"]');
           }
           if (i === 2) {
             await page.check('input[name="runs"]');

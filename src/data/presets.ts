@@ -234,5 +234,6 @@ export function upcoming(s: TripState, today = new Date()): TripState {
     end: move(s.end),
     stays: s.stays.map((x) => ({ ...x, from: move(x.from), to: move(x.to) })),
     legs: s.legs.map((x) => ({ ...x, date: move(x.date) })),
+    events: s.events.map((x) => ({ ...x, date: move(x.date) })),
   };
 }
