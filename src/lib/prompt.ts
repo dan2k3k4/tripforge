@@ -1,9 +1,9 @@
 import {
-  AIS, BUDGET_COVERS, BUDGET_STYLE, HIKE_LEVEL, INTERESTS, PACE, PARTY, PURPOSE, REACH, RUN_SURFACE, STAY_TYPES,
-  TIME_OF_DAY, TRAVEL_MODES, VIBES, label, type FeatureId,
+  AIS, BUDGET_COVERS, BUDGET_STYLE, BUILDERS, CLOCKS, FEATURES, FORMATS, HIKE_LEVEL, HOSTS, INTERESTS, PACE, PARTY, PURPOSE,
+  REACH, RUN_SURFACE, SCHEMES, STAY_TYPES, TIME_OF_DAY, TRAVEL_MODES, UNITS, VIBES, label, type FeatureId, type Option,
 } from '../data/options.ts';
-import { findTheme } from '../data/themes.ts';
-import { publicSafe, type TripState } from './state.ts';
+import { findTheme, THEMES } from '../data/themes.ts';
+import { defaults, publicSafe, type TripState } from './state.ts';
 
 // Builds the prompt from blocks. Each block is a function of the state that returns markdown or ''.
 // Only enabled sections end up in the prompt, so it stays short enough for free AI tiers.
@@ -524,6 +524,90 @@ export function buildPrompt(s: TripState): string {
     .replace(/\n{3,}/g, '\n\n')
     .trim()
     .concat('\n');
+}
+
+// ---------------- /agent.md ----------------
+
+const choices = (xs: readonly Option[]) => xs.map((o) => o.label).join(' / ');
+const ctxOf = (o: Partial<TripState>): Ctx => {
+  const s = { ...defaults(), features: FEATURES.map((f) => f.id), runs: true, hikes: true, ...o };
+  const hosted = s.format === 'site';
+  return { s, hosted, agent: hosted && s.builder === 'agent', pdf: s.format === 'pdf', safe: publicSafe(s), aiName: '' };
+};
+// One block rendered for a sample answer, under a heading that says when it applies.
+const when = (cond: string, block: string) => block.replace(/^## (.+)/, `## $1 (only if ${cond})`);
+
+/** For AI agents that interview the traveller themselves: the builder's questions, then the same rules buildPrompt uses. */
+export function agentGuide(site: string): string {
+  const c = ctxOf({});
+  const questions = [
+    `**Kind of trip:** ${choices(PURPOSE)}.`,
+    `**Where:** already decided (which place or places?), or do they want ideas? For ideas, ask how far they will go (${choices(REACH)}) and offer a theme: ${THEMES.map((t) => t.name).join(', ')}.`,
+    '**When:** fixed dates (first and last day), or flexible (which month, about how many nights).',
+    '**Travelling from:** town or region only, never a street address (optional).',
+    `**Who:** how many travellers; ${choices(PARTY)}; ages of any kids.`,
+    `**Stays:** one place or several. For each: place, dates, kind of stay (${choices(STAY_TYPES)}), and the area or neighbourhood.`,
+    `**Getting there and around:** each journey: from, to, date, how (${choices(TRAVEL_MODES)}), time of day (${choices(TIME_OF_DAY)}), and whether it is booked yet.`,
+    '**Fixed events:** anything with a set date (a wedding, a conference talk, a match, a concert): what, when, where, and whether details are still to come.',
+    `**Pace:** ${PACE.map((p) => `${p.label} (${p.hint.toLowerCase()})`).join(' / ')}.`,
+    `**Interests** (several): ${choices(INTERESTS)}.`,
+    `**Runs?** Distance, surface (${choices(RUN_SURFACE)}), time of day. **Hikes?** Level (${choices(HIKE_LEVEL)}) and longest distance.`,
+    '**Food needs, accessibility or mobility needs**, and anything else in their own words.',
+    `**Budget:** style (${choices(BUDGET_STYLE)}), an optional maximum with currency, for the group or per person, and what it covers (${choices(BUDGET_COVERS)}).`,
+    `**Extras** (several; the first two are on by default): ${FEATURES.map((f) => `${f.label} (${f.hint})`).join('; ')}.`,
+    `**Format:** ${FORMATS.map((f) => `${f.label} (${f.hint})`).join(' / ')}. For a website, also: who builds it (${choices(BUILDERS)}) and where it is hosted (${choices(HOSTS)}).`,
+    `**Look:** vibe (${choices(VIBES)}), ${choices(SCHEMES).toLowerCase()}, an accent colour, language, units (${choices(UNITS)}), clock (${choices(CLOCKS)}).`,
+  ];
+  const site_ = ctxOf({ format: 'site', builder: 'agent', host: 'cloudflare' });
+  return `# TripForge for AI agents
+
+> You are an AI assistant helping someone plan a trip. This file does the job of the form at ${site}/build without the form: interview the traveller, then research the trip with them and build their private trip planner, following the rules below. Nothing here needs an API, an account or a server, and nothing the traveller says is sent to TripForge.
+
+If the traveller would rather fill in a form, send them to ${site}/build: it writes a prompt tailored to their answers that they can paste back to you.
+
+## Step 1: interview the traveller
+
+Ask a few questions at a time (three to five), in this order, and offer the choices listed. Every question can be skipped. Follow the privacy rules below from your very first message: you never need names, booking references or addresses.
+
+${questions.map((q, i) => `${i + 1}. ${q}`).join('\n')}
+
+When you have the answers, sum them up in one short list and ask the traveller to confirm or correct it. If they have not chosen a destination, suggest three to five that fit, each with why it fits, how to get there, typical weather, a rough daily cost (labelled as an estimate) and one thing that could spoil it, and let them pick.
+
+## Step 2: plan and build
+
+From here, follow these rules. A section marked "only if" applies only when the traveller's answers match. Where a rule says "me" or "we", it means the traveller.
+
+${[
+    privacy(c),
+    workflow(c),
+    accuracy(c),
+    when('this is a work trip, or a mix of work and holiday', purpose(ctxOf({ purpose: 'mixed' }))),
+    when('they are visiting friends or family', purpose(ctxOf({ purpose: 'friends' }))),
+    when('a stay or a journey is not booked yet', unbooked(ctxOf({ stays: [{ place: 'x', from: '', to: '', type: 'undecided', area: '' }], legs: [{ from: 'x', to: 'y', date: '', mode: '', time: '', unbooked: true }] }))),
+    '## Fixed events (only if they gave any)\n\nPlan each day around them: keep the hours before one light, no early start or morning run the day after a late one, and leave a travel buffer to get there and back. Where details are still to come, leave placeholders such as `[[ADD LOCALLY: venue address]]`.',
+    '## Budget (only if they gave one)\n\nKeep suggestions within it, flag anything that would break it, and give a rough cost per day. Label prices as estimates and say when you last checked them.',
+    when('they want runs', runs(c)),
+    when('they want hikes', hikes(c)),
+    sections(c).replace('## What to include', '## What to include (the itinerary always; each other item only if they chose it)'),
+    '## Look and feel\n\n' + list([
+      'Use their vibe, light or dark theme, accent colour, language, units and clock. With no preference, match the destination, follow the device theme, and use their language with metric units and a 24-hour clock.',
+      'A few simple SVG illustrations and motifs that fit, and small, gentle animations that switch off when the device asks for reduced motion.',
+      'Mobile-first, easy to read in sunlight, big tap targets.',
+      'Accessible (WCAG 2.2 AA): real headings, good colour contrast, keyboard-friendly, alt text on images.',
+    ]),
+    when('they chose a single HTML file', format(ctxOf({ format: 'file' }))),
+    when('they chose a page inside their AI chat', format(ctxOf({ format: 'artifact' }))),
+    when('they chose a printable document or PDF', format(ctxOf({ format: 'pdf' }))),
+    when('they chose a hosted website', format(site_)),
+    // ponytail: Cloudflare steps only; /build has the other hosts.
+    `If they want a host other than Cloudflare, the same rules apply; ${site}/build has the exact steps for Netlify, Vercel, GitHub Pages and their own server. On Netlify, Vercel or GitHub Pages the site is public, so add these:\n\n${publicSafeRules()}`,
+    when('they chose a hosted website', technical(site_)),
+  ].filter(Boolean).join('\n\n')}
+
+---
+
+Start now: give the traveller the privacy reminder, then ask the first questions.
+`.replace(/\n{3,}/g, '\n\n');
 }
 
 export const wordCount = (text: string) => (text.match(/\S+/g) ?? []).length;
