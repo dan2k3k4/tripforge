@@ -74,7 +74,7 @@ for (const f of html) {
 }
 
 // Crawl files and share assets.
-for (const file of ['404.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'og.png', 'manifest.webmanifest', 'apple-touch-icon.png']) {
+for (const file of ['404.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'agent.md', 'og.png', 'manifest.webmanifest', 'apple-touch-icon.png']) {
   if (!existsSync(join(DIST, file))) fail(`missing dist/${file}`);
 }
 if (existsSync(join(DIST, 'robots.txt')) && !/^Sitemap: https:\/\//m.test(readFileSync(join(DIST, 'robots.txt'), 'utf8'))) fail('robots.txt has no absolute Sitemap line');

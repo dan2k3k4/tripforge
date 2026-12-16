@@ -24,6 +24,9 @@
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 
+/agent.md
+  Content-Type: text/markdown; charset=utf-8
+
 # Cloudflare preview deployments (<hash>.trip-forge.pages.dev) must not compete with the real site in search.
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex

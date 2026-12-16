@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FEATURES, FORMATS, HOSTS } from '../data/options.ts';
 import { PRESETS, upcoming } from '../data/presets.ts';
-import { buildPrompt, fmtDate, nightsBetween, wordCount } from './prompt.ts';
+import { agentGuide, buildPrompt, fmtDate, nightsBetween, wordCount } from './prompt.ts';
 import { normalize, type TripState } from './state.ts';
 
 const base = (o: Record<string, unknown> = {}): TripState =>
@@ -197,5 +197,19 @@ describe('upcoming', () => {
   it('moves past trips forward by whole years, every date together', () => {
     const u = upcoming(s, new Date('2029-03-12'));
     expect([u.start, u.end, u.legs[0].date]).toEqual(['2030-03-12', '2030-03-15', '2030-03-12']);
+  });
+});
+
+describe('agentGuide', () => {
+  const g = agentGuide('https://example.test');
+  it('asks every builder question and keeps the shared rules', () => {
+    expect(g).toContain('## Step 1: interview the traveller');
+    for (const f of FEATURES) expect(g).toContain(f.label);
+    for (const f of FORMATS) expect(g).toContain(f.label);
+    expect(g).toContain('Do not ask me for booking references');
+    expect(g).toContain('Never protect the site with a JavaScript password');
+    expect(g).toContain('**Public-safe rules**');
+    expect(g).toContain('https://example.test/build');
+    expect(g).not.toMatch(/\n{3,}/);
   });
 });

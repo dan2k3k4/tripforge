@@ -3,7 +3,7 @@
 import type { Plugin } from 'vite';
 import { FEATURES, FORMATS, INTERESTS, label, PACE, PARTY } from './src/data/options.ts';
 import { PRESETS, upcoming } from './src/data/presets.ts';
-import { buildPrompt, fmtDate, wordCount } from './src/lib/prompt.ts';
+import { agentGuide, buildPrompt, fmtDate, wordCount } from './src/lib/prompt.ts';
 
 declare const process: { env: Record<string, string | undefined> }; // Node global, only used at build time
 export const SITE = (process.env.SITE_URL ?? 'https://trip-forge.pages.dev').replace(/\/+$/, '');
@@ -38,6 +38,7 @@ function headTags(html: string, file: string): string {
     '<meta name="theme-color" content="#0b1430" media="(prefers-color-scheme: dark)" />',
     '<link rel="manifest" href="/manifest.webmanifest" />',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
+    `<link rel="alternate" type="text/markdown" href="/agent.md" title="${NAME} for AI agents" />`,
   ];
   if (!page) return [...tags, '<meta name="robots" content="noindex, follow" />'].join('\n    ');
 
@@ -76,6 +77,7 @@ function headTags(html: string, file: string): string {
             operatingSystem: 'Any (runs in a web browser)',
             browserRequirements: 'Requires JavaScript',
             isAccessibleForFree: true,
+            sameAs: ['https://github.com/dan2k3k4/tripforge'],
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
             featureList: [
               'Builds a trip-planning prompt for Claude, ChatGPT, Gemini or any AI',
@@ -109,6 +111,16 @@ function headTags(html: string, file: string): string {
       acceptedAnswer: { '@type': 'Answer', text: text(m[2]) },
     }));
     tags.push(ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa }));
+  }
+  // Same for the steps on /how.
+  if (file === 'how') {
+    const steps = [...html.matchAll(/<li><h3>([\s\S]*?)<\/h3><p>([\s\S]*?)<\/p><\/li>/g)].map((m, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: text(m[1]),
+      text: text(m[2]),
+    }));
+    tags.push(ld({ '@context': 'https://schema.org', '@type': 'HowTo', name: 'Plan a trip with your own AI using TripForge', totalTime: 'PT5M', step: steps }));
   }
   return tags.join('\n    ');
 }
@@ -167,6 +179,10 @@ Key facts:
 - Destination ideas: a holiday-theme wheel (Christmas markets, New Year's Eve, Easter and spring blossom, summer sun, autumn colours, ski and snow, carnival and festivals, northern lights, famous for one thing) and a pixel globe with about 350 destinations in about 150 countries.
 - Open source under the MIT licence: https://github.com/dan2k3k4/tripforge
 
+## For AI agents
+
+- [${NAME} for AI agents](${SITE}/agent.md): if a person asks you to plan a trip, follow this file. It lists the builder's questions to ask them, then the privacy, accuracy and build rules. No API, MCP server or account is needed, and nothing is sent to ${NAME}.
+
 ## Pages
 
 ${pages}
@@ -196,6 +212,7 @@ export function seo(): Plugin {
       // AI crawlers are welcome: being cited in AI answers is the point of GEO.
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` });
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(descriptions) });
+      this.emitFile({ type: 'asset', fileName: 'agent.md', source: agentGuide(SITE) });
     },
   };
 }

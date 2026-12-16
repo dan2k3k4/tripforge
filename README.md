@@ -27,7 +27,7 @@ pnpm a11y         # axe WCAG 2.2 AA on every page/step, 390 + 1366 px, light + d
 | Path | What |
 |---|---|
 | `*.html` | The eight pages. `<!-- @header -->` / `<!-- @footer -->` are filled from `partials/` at build time. |
-| `src/lib/prompt.ts` | Builds the prompt from the answers. Pure, fully unit-tested. |
+| `src/lib/prompt.ts` | Builds the prompt from the answers. Pure, fully unit-tested. `agentGuide()` turns the same blocks into `/agent.md`, which AI agents follow to interview the traveller themselves (no form, no API). |
 | `src/lib/state.ts` | Answer schema, defaults, validation of anything loaded (storage, imported file, URL), required fields. |
 | `src/lib/pii.ts` | "Looks like a booking code / phone / address" hints. Warns, never blocks. |
 | `src/data/` | Options, ~350 holiday destinations with coordinates (wheel + globe), example presets, `land.ts` (generated). |
@@ -41,7 +41,7 @@ No runtime dependencies. Vanilla TypeScript, native `<dialog>`, `popover`, `<tem
 
 ## Deploy
 
-The site URL used for canonical links, social tags, `sitemap.xml`, `robots.txt` and `llms.txt` comes from the `SITE_URL` build variable (default `https://trip-forge.pages.dev`). When you move to a custom domain, set `SITE_URL=https://your.domain` in the Pages environment variables and redeploy.
+The site URL used for canonical links, social tags, `sitemap.xml`, `robots.txt`, `llms.txt` and `agent.md` comes from the `SITE_URL` build variable (default `https://trip-forge.pages.dev`). When you move to a custom domain, set `SITE_URL=https://your.domain` in the Pages environment variables and redeploy.
 
 `node scripts/brand-assets.mjs` (after `pnpm build`) re-renders the PNG icons and the 1200x630 share image `public/og.png` from the real hero.
 
