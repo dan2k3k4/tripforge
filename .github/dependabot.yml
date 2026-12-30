@@ -1,16 +1,18 @@
 version: 2
+# Releases must be 3 days old before a version PR opens (Dependabot's default cooldown).
+# Green PRs then merge themselves after 24h, see workflows/dependabot-automerge.yml.
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     groups:
       actions:
         patterns: ['*']

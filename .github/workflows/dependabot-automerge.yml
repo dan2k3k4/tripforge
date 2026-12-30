@@ -1,0 +1,40 @@
+name: Dependabot auto-merge
+
+# Merges Dependabot PRs (majors and security fixes included) once CI is green and the
+# last commit is at least 24h old. To hold one back, close it or convert it to a draft.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dependabot-automerge
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # ponytail: one PR per run, so the next is re-checked for conflicts against the new main.
+      - run: |
+          pr=$(gh pr list --author app/dependabot --base main --json number,headRefOid,isDraft,mergeable,commits,statusCheckRollup --jq '
+            [.[] | select(
+              (.isDraft | not)
+              and .mergeable == "MERGEABLE"
+              and (.commits[-1].committedDate | fromdate) < now - 86400
+              and any(.statusCheckRollup[]; .workflowName == "CI" and .name == "check")
+              and all(.statusCheckRollup[]; (.conclusion // .state) | IN("SUCCESS", "SKIPPED", "NEUTRAL"))
+            )] | sort_by(.number) | first // empty | "\(.number) \(.headRefOid)"')
+          if [ -z "$pr" ]; then echo "Nothing ready to merge."; exit 0; fi
+          read -r number sha <<< "$pr"
+          gh pr merge "$number" --squash --match-head-commit "$sha"
